@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BridgeAI — 30 Second Pitch</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400;1,700&family=DM+Sans:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --gold: #C8961A;
+  --gold-light: #E8B84B;
+  --gold-pale: #F5D88A;
+  --teal: #0E7A8C;
+  --teal-light: #14A8B8;
+  --purple: #7C5CFC;
+  --navy: #060E1F;
+  --navy-mid: #0A1628;
+  --white: #F8F4EE;
+  --text-dim: rgba(248,244,238,0.45);
+}
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: var(--navy);
+  font-family: 'DM Sans', sans-serif;
+  color: var(--white);
+  cursor: none;
+}
+
+/* ═══ STAGE ═══ */
+#stage {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* ═══ BACKGROUND LAYERS ═══ */
+#bg-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.bg-orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(80px);
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+#orb-gold { width: 600px; height: 600px; background: radial-gradient(circle, rgba(200,150,26,0.18) 0%, transparent 70%); top: -150px; left: -100px; }
+#orb-teal { width: 500px; height: 500px; background: radial-gradient(circle, rgba(14,122,140,0.15) 0%, transparent 70%); bottom: -100px; right: -80px; }
+#orb-purple { width: 400px; height: 400px; background: radial-gradient(circle, rgba(124,92,252,0.12) 0%, transparent 70%); top: 50%; left: 50%; transform: translate(-50%,-50%); }
+
+/* ═══ GRID LINES ═══ */
+#grid-lines {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 1s ease;
+  background-image:
+    linear-gradient(rgba(200,150,26,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(200,150,26,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+/* ═══ SCAN LINE ═══ */
+#scan-line {
+  position: absolute;
+  left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(200,150,26,0.6) 30%, rgba(14,122,140,0.8) 70%, transparent 100%);
+  top: -2px;
+  z-index: 5;
+  opacity: 0;
+  box-shadow: 0 0 12px rgba(200,150,26,0.4);
+}
+
+/* ═══ MAIN CONTENT AREA ═══ */
+#content {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 960px;
+  padding: 40px;
+  text-align: center;
+}
+
+/* ═══ SCENE PANELS ═══ */
+.scene {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+.scene.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ═══ TYPOGRAPHY ═══ */
+.eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 20px;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.6s ease;
+}
+.eyebrow.show { opacity: 1; transform: none; }
+
+.headline {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(42px, 6vw, 80px);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: var(--white);
+  opacity: 0;
+  transform: translateY(18px);
+  transition: all 0.7s cubic-bezier(0.16,1,0.3,1) 0.1s;
+  margin-bottom: 22px;
+}
+.headline.show { opacity: 1; transform: none; }
+.headline em { font-style: italic; color: var(--gold-light); }
+.headline .teal { color: var(--teal-light); }
+.headline .purple { color: #A78BFA; }
+
+.subline {
+  font-size: clamp(14px, 1.8vw, 18px);
+  font-weight: 300;
+  color: rgba(248,244,238,0.65);
+  line-height: 1.65;
+  max-width: 620px;
+  margin: 0 auto;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: all 0.6s ease 0.25s;
+}
+.subline.show { opacity: 1; transform: none; }
+
+/* ═══ STAT PILLS ═══ */
+.stat-row {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 36px;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: all 0.6s ease 0.35s;
+}
+.stat-row.show { opacity: 1; transform: none; }
+.stat-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px 24px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(200,150,26,0.18);
+  border-radius: 14px;
+  min-width: 110px;
+}
+.stat-pill-val {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--gold-light);
+  line-height: 1;
+}
+.stat-pill-lbl {
+  font-size: 10px;
+  color: var(--text-dim);
+  margin-top: 4px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-family: 'DM Mono', monospace;
+}
+
+/* ═══ FOUR PILLAR GRID ═══ */
+.pillar-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  width: 100%;
+  max-width: 800px;
+  margin-top: 40px;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: all 0.7s ease 0.2s;
+}
+.pillar-grid.show { opacity: 1; transform: none; }
+.pg-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 16px;
+  padding: 20px 14px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s ease;
+}
+.pg-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+}
+.pg-card.c1::before { background: linear-gradient(90deg, var(--gold), var(--gold-light)); }
+.pg-card.c2::before { background: linear-gradient(90deg, var(--teal), var(--teal-light)); }
+.pg-card.c3::before { background: linear-gradient(90deg, #E87C3E, #F5A623); }
+.pg-card.c4::before { background: linear-gradient(90deg, var(--purple), #A78BFA); }
+.pg-icon { font-size: 26px; margin-bottom: 10px; }
+.pg-name { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; margin-bottom: 4px; }
+.pg-desc { font-size: 9.5px; color: var(--text-dim); line-height: 1.55; }
+.pg-card.c1 .pg-name { color: var(--gold-light); }
+.pg-card.c2 .pg-name { color: var(--teal-light); }
+.pg-card.c3 .pg-name { color: #F5A623; }
+.pg-card.c4 .pg-name { color: #A78BFA; }
+
+/* ═══ MARKET NUMBERS ═══ */
+.market-row {
+  display: flex;
+  gap: 24px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 36px;
+}
+.mkt-block {
+  text-align: center;
+  opacity: 0;
+  transform: scale(0.9);
+  transition: all 0.5s cubic-bezier(0.34,1.56,0.64,1);
+}
+.mkt-block.show { opacity: 1; transform: scale(1); }
+.mkt-block:nth-child(2) { transition-delay: 0.1s; }
+.mkt-block:nth-child(3) { transition-delay: 0.2s; }
+.mkt-val {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(36px, 5vw, 64px);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--gold-light);
+}
+.mkt-lbl {
+  font-size: 10.5px;
+  color: var(--text-dim);
+  margin-top: 6px;
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ═══ ASK SECTION ═══ */
+.ask-box {
+  border: 1px solid rgba(200,150,26,0.3);
+  border-radius: 20px;
+  padding: 32px 40px;
+  background: rgba(200,150,26,0.04);
+  margin-top: 32px;
+  max-width: 500px;
+  width: 100%;
+  opacity: 0;
+  transform: translateY(14px) scale(0.98);
+  transition: all 0.7s cubic-bezier(0.16,1,0.3,1) 0.2s;
+}
+.ask-box.show { opacity: 1; transform: none; }
+.ask-val {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 64px;
+  font-weight: 700;
+  color: var(--gold-light);
+  line-height: 1;
+}
+.ask-lbl { font-size: 12px; color: var(--text-dim); margin-top: 6px; letter-spacing: 0.08em; font-family: 'DM Mono', monospace; }
+.ask-terms {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+.ask-term { font-size: 11px; color: rgba(248,244,238,0.55); }
+.ask-term span { color: var(--gold-light); font-weight: 700; }
+
+/* ═══ LOGO SCENE ═══ */
+.logo-mark-big {
+  width: 80px; height: 80px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--gold) 0%, #A06E0A 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 44px; font-weight: 700;
+  color: var(--navy);
+  margin: 0 auto 20px;
+  box-shadow: 0 0 60px rgba(200,150,26,0.35);
+  opacity: 0;
+  transform: scale(0.7);
+  transition: all 0.7s cubic-bezier(0.34,1.56,0.64,1);
+}
+.logo-mark-big.show { opacity: 1; transform: scale(1); }
+.logo-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 56px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.6s ease 0.2s;
+}
+.logo-name.show { opacity: 1; transform: none; }
+.logo-name span { color: var(--gold-light); }
+.logo-tagline {
+  font-size: 14px;
+  color: var(--text-dim);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-family: 'DM Mono', monospace;
+  margin-top: 12px;
+  opacity: 0;
+  transition: all 0.6s ease 0.4s;
+}
+.logo-tagline.show { opacity: 1; }
+
+/* ═══ PROGRESS BAR ═══ */
+#progress-bar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: 3px;
+  background: rgba(255,255,255,0.06);
+  z-index: 100;
+}
+#progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold) 0%, var(--teal-light) 50%, #A78BFA 100%);
+  width: 0%;
+  transition: width 0.1s linear;
+  box-shadow: 0 0 10px rgba(200,150,26,0.4);
+}
+
+/* ═══ TIMER ═══ */
+#timer {
+  position: fixed;
+  bottom: 18px; right: 24px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: rgba(248,244,238,0.3);
+  z-index: 100;
+  letter-spacing: 0.08em;
+}
+
+/* ═══ PLAY BUTTON ═══ */
+#play-btn {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--navy);
+  z-index: 200;
+  cursor: pointer;
+  transition: opacity 0.4s ease;
+}
+#play-btn.hidden { opacity: 0; pointer-events: none; }
+
+.play-logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: rgba(248,244,238,0.5);
+  letter-spacing: 0.1em;
+  margin-bottom: 36px;
+}
+.play-logo span { color: var(--gold-light); }
+
+.play-circle {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(200,150,26,0.5);
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(200,150,26,0.08);
+  margin-bottom: 20px;
+  animation: pulse-ring 2s ease infinite;
+}
+.play-circle svg { width: 28px; height: 28px; fill: var(--gold-light); margin-left: 4px; }
+
+@keyframes pulse-ring {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(200,150,26,0.3); }
+  50% { box-shadow: 0 0 0 18px rgba(200,150,26,0); }
+}
+
+.play-label {
+  font-size: 12px;
+  color: rgba(248,244,238,0.4);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-family: 'DM Mono', monospace;
+}
+
+/* ═══ BEAT FLASH ═══ */
+#beat-flash {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  opacity: 0;
+  background: radial-gradient(ellipse at center, rgba(200,150,26,0.08) 0%, transparent 70%);
+  transition: opacity 0.08s ease;
+}
+
+/* ═══ TICKER TAPE ═══ */
+#ticker {
+  position: fixed;
+  bottom: 28px; left: 0; right: 80px;
+  overflow: hidden;
+  height: 22px;
+  z-index: 90;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+#ticker-inner {
+  display: flex;
+  gap: 60px;
+  animation: ticker-scroll 12s linear infinite;
+  white-space: nowrap;
+}
+@keyframes ticker-scroll {
+  0% { transform: translateX(100vw); }
+  100% { transform: translateX(-100%); }
+}
+.ticker-item {
+  font-size: 10px;
+  color: rgba(248,244,238,0.28);
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.06em;
+}
+.ticker-item .t-val { color: rgba(200,150,26,0.6); font-weight: 500; }
+
+/* ═══ SCENE TRANSITION WIPE ═══ */
+#wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  background: linear-gradient(135deg, var(--navy-mid), var(--navy));
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+/* ═══ CURSOR ═══ */
+#cursor {
+  position: fixed;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%,-50%);
+  transition: transform 0.08s ease;
+}
+
+/* ═══ CONTACT SCENE ═══ */
+.contact-card {
+  background: linear-gradient(135deg, rgba(200,150,26,0.12), rgba(14,122,140,0.10));
+  border: 1px solid rgba(200,150,26,0.35);
+  border-radius: 18px;
+  padding: 38px 48px;
+  text-align: center;
+  max-width: 560px;
+  width: 90%;
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.contact-card.show { opacity: 1; transform: none; }
+.contact-tagline {
+  font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--gold-light); font-family: 'DM Mono', monospace;
+  margin-bottom: 14px; opacity: 0; transition: opacity 0.6s ease 0.2s;
+}
+.contact-tagline.show { opacity: 1; }
+.contact-email {
+  font-size: clamp(15px, 2.8vw, 22px);
+  font-weight: 700; color: #fff; letter-spacing: 0.04em;
+  margin: 18px 0 10px; opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.6s ease 0.35s, transform 0.6s ease 0.35s;
+}
+.contact-email.show { opacity: 1; transform: none; }
+.contact-email a { color: var(--gold-light); text-decoration: none; }
+.contact-email a:hover { text-decoration: underline; }
+.contact-equity {
+  display: flex; gap: 14px; justify-content: center;
+  margin: 22px 0 0; flex-wrap: wrap;
+  opacity: 0; transform: translateY(10px);
+  transition: opacity 0.6s ease 0.5s, transform 0.6s ease 0.5s;
+}
+.contact-equity.show { opacity: 1; transform: none; }
+.eq-pill {
+  background: rgba(14,122,140,0.18);
+  border: 1px solid rgba(14,122,140,0.4);
+  border-radius: 40px; padding: 10px 20px; text-align: center;
+}
+.eq-pill-val { font-size: 18px; font-weight: 800; color: var(--teal-light); }
+.eq-pill-lbl { font-size: 10px; color: rgba(248,244,238,0.55); letter-spacing: 0.08em; margin-top: 3px; }
+.contact-min {
+  font-size: 12px; color: rgba(248,244,238,0.5);
+  margin-top: 18px; letter-spacing: 0.06em;
+  opacity: 0; transition: opacity 0.6s ease 0.65s;
+}
+.contact-min.show { opacity: 1; }
+.contact-min strong { color: rgba(248,244,238,0.85); }
+
+</style>
+</head>
+<body>
+
+<div id="play-btn" onclick="startPitch()">
+  <div class="play-logo">Bridge<span>AI</span> Africa</div>
+  <div class="play-circle">
+    <svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg>
+  </div>
+  <div class="play-label">Play 30-second pitch</div>
+</div>
+
+<div id="stage">
+  <canvas id="bg-canvas"></canvas>
+  <div class="bg-orb" id="orb-gold"></div>
+  <div class="bg-orb" id="orb-teal"></div>
+  <div class="bg-orb" id="orb-purple"></div>
+  <div id="grid-lines"></div>
+  <div id="scan-line"></div>
+  <div id="beat-flash"></div>
+  <div id="wipe"></div>
+
+  <!-- SCENE 0: Logo / Brand (0–3s) -->
+  <div class="scene" id="scene-0">
+    <div class="logo-mark-big" id="logo-mark">B</div>
+    <div class="logo-name" id="logo-name">Bridge<span>AI</span></div>
+    <div class="logo-tagline" id="logo-tagline">Africa · Built Different</div>
+  </div>
+
+  <!-- SCENE 1: Problem (3–8s) -->
+  <div class="scene" id="scene-1">
+    <div class="eyebrow" id="s1-eye">The Problem</div>
+    <h1 class="headline" id="s1-h">Africa's wealth sits <em>locked up.</em><br>Untapped. Undirected. <span class="teal">Unseen.</span></h1>
+    <p class="subline" id="s1-sub">Millions of high-net-worth Africans have assets — real estate, equities, crypto — but no unified intelligent platform to manage, grow, or borrow against them.</p>
+  </div>
+
+  <!-- SCENE 2: Solution (8–14s) -->
+  <div class="scene" id="scene-2">
+    <div class="eyebrow" id="s2-eye">The Solution</div>
+    <h1 class="headline" id="s2-h">One <em>intelligent</em> platform.<br>Four powerful pillars.</h1>
+    <div class="pillar-grid" id="s2-grid">
+      <div class="pg-card c1">
+        <div class="pg-icon">🏛️</div>
+        <div class="pg-name">BridgeWealth™</div>
+        <div class="pg-desc">AI-powered net worth & multi-asset portfolio management</div>
+      </div>
+      <div class="pg-card c2">
+        <div class="pg-icon">💎</div>
+        <div class="pg-name">BridgeFunds™</div>
+        <div class="pg-desc">Yield up to 22%/yr through curated loan pool tranches</div>
+      </div>
+      <div class="pg-card c3">
+        <div class="pg-icon">⚡</div>
+        <div class="pg-name">BridgeCredit™</div>
+        <div class="pg-desc">Borrow from 1.8%/mo against your existing collateral</div>
+      </div>
+      <div class="pg-card c4">
+        <div class="pg-icon">🎯</div>
+        <div class="pg-name">BridgeGoals™</div>
+        <div class="pg-desc">AI-generated wealth plans for 9 personalised goal types</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 3: Market (14–19s) -->
+  <div class="scene" id="scene-3">
+    <div class="eyebrow" id="s3-eye">The Market</div>
+    <h1 class="headline" id="s3-h">A <em>$400B+</em> opportunity<br>with <span class="teal">no intelligent OS.</span></h1>
+    <div class="market-row" id="s3-mkt">
+      <div class="mkt-block" id="m1">
+        <div class="mkt-val">$400B+</div>
+        <div class="mkt-lbl">African HNW Wealth</div>
+      </div>
+      <div class="mkt-block" id="m2">
+        <div class="mkt-val">68M+</div>
+        <div class="mkt-lbl">Target Users · Tier 1–3</div>
+      </div>
+      <div class="mkt-block" id="m3">
+        <div class="mkt-val">8–15×</div>
+        <div class="mkt-lbl">Wealth Platform Multiple</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 4: Traction (19–24s) -->
+  <div class="scene" id="scene-4">
+    <div class="eyebrow" id="s4-eye">Why Now</div>
+    <h1 class="headline" id="s4-h">Built. <em>Validated.</em><br><span class="purple">Ready to scale.</span></h1>
+    <div class="stat-row" id="s4-stats">
+      <div class="stat-pill">
+        <div class="stat-pill-val">22%</div>
+        <div class="stat-pill-lbl">Max Annual Yield</div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-pill-val">945</div>
+        <div class="stat-pill-lbl">BridgeScore™ Max</div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-pill-val">1.8%</div>
+        <div class="stat-pill-lbl">Rate From /mo</div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-pill-val">9</div>
+        <div class="stat-pill-lbl">Goal Types</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 5: Ask (24–30s) -->
+  <div class="scene" id="scene-5">
+    <div class="eyebrow" id="s5-eye">The Ask</div>
+    <h1 class="headline" id="s5-h">Raising <em>$1.5M</em><br>to own Africa's wealth stack.</h1>
+    <div class="ask-box" id="s5-box">
+      <div class="ask-val">$1.5M</div>
+      <div class="ask-lbl">SAFE Note · Seed Round · Now Open</div>
+      <div class="ask-terms">
+        <div class="ask-term">Cap <span>$8M</span></div>
+        <div class="ask-term">Discount <span>20%</span></div>
+        <div class="ask-term">Post-Money <span>$9.5M</span></div>
+        <div class="ask-term">Equity Available <span>15%</span></div>
+        <div class="ask-term">Min. Ticket <span>$50K → 0.5%</span></div>
+      </div>
+    </div>
+    
+  </div>
+</div>
+
+<!-- UI Chrome -->
+<div id="progress-bar"><div id="progress-fill"></div></div>
+<div id="timer">0:30</div>
+<div id="ticker">
+  <div id="ticker-inner">
+    <span class="ticker-item">BRIDGEAI · AFRICA'S WEALTH OS</span>
+    <span class="ticker-item">BridgeFunds™ · YIELD <span class="t-val">UP TO 22%/yr</span></span>
+    <span class="ticker-item">BridgeCredit™ · COLLATERAL LOANS FROM <span class="t-val">1.8%/mo</span></span>
+    <span class="ticker-item">BridgeScore™ · AI CREDIT INTELLIGENCE</span>
+    <span class="ticker-item">BridgeGoals™ · AI WEALTH PLANNING · <span class="t-val">NEW</span></span>
+    <span class="ticker-item">SEED ROUND · <span class="t-val">$1.5M</span> · NOW OPEN</span>
+    <span class="ticker-item">SAFE NOTE · $8M CAP · 20% DISCOUNT</span>
+    <span class="ticker-item">SEC NIGERIA REGISTERED · NDPC COMPLIANT</span>
+  </div>
+</div>
+
+
+  <div class="scene" id="scene-6">
+    <div class="contact-tagline" id="s6-tag">Interested in investing?</div>
+    <div class="contact-card" id="s6-card">
+      <div class="headline" id="s6-h" style="font-size:clamp(22px,3.5vw,38px);margin-bottom:6px;">Let's build Africa's<br><em>wealth future</em> together.</div>
+      <div class="contact-email" id="s6-email">
+        <a href="mailto:admin@bridgeaifinance.com">admin@bridgeaifinance.com</a>
+      </div>
+      <div class="contact-equity" id="s6-equity">
+        <div class="eq-pill">
+          <div class="eq-pill-val">15%</div>
+          <div class="eq-pill-lbl">Total Equity Available</div>
+        </div>
+        <div class="eq-pill">
+          <div class="eq-pill-val">$1.5M</div>
+          <div class="eq-pill-lbl">Raise Target</div>
+        </div>
+        <div class="eq-pill">
+          <div class="eq-pill-val">$50K</div>
+          <div class="eq-pill-lbl">Minimum Ticket</div>
+        </div>
+      </div>
+      <div class="contact-min" id="s6-min">
+        <strong>Minimum investment $50,000</strong> · 0.5% equity per $50K ticket · SAFE Note · $8M cap · 20% discount
+      </div>
+    </div>
+  </div>
+
+<div id="cursor"></div>
+
+<script>
+// ── CURSOR ──
+document.addEventListener('mousemove', function(e) {
+  var c = document.getElementById('cursor');
+  if (c) { c.style.left = e.clientX + 'px'; c.style.top = e.clientY + 'px'; }
+});
+
+// ═══════════════════════════════════════════════════════════════
+//  BRIDGEAI PITCH — TITANIUM-INSPIRED MUSIC BED
+//  Uses a LOOKAHEAD SCHEDULER: only schedules ~2s of notes at a
+//  time via setInterval, avoiding oscillator overload (1700+ nodes
+//  scheduled upfront was silently crashing the audio context).
+// ═══════════════════════════════════════════════════════════════
+
+var AC         = null;
+var COMP       = null;
+var MUSIC_GAIN = null;
+var MSTR       = null;
+
+// ── All note frequencies ──
+var C2=65.41,  Db2=69.30, D2=73.42,  Eb2=77.78, F2=87.31,
+    Gb2=92.50, G2=98.00,  Ab2=103.8, Bb2=116.5,
+    C3=130.8,  Db3=138.6, D3=146.8,  Eb3=155.6, F3=174.6,
+    Gb3=185.0, G3=196.0,  Ab3=207.7, Bb3=233.1,
+    C4=261.6,  Db4=277.2, D4=293.7,  Eb4=311.1, F4=349.2,
+    Gb4=370.0, G4=392.0,  Ab4=415.3, Bb4=466.2,
+    C5=523.3,  Db5=554.4, D5=587.3,  Eb5=622.3, F5=698.5,
+    Gb5=740.0, G5=784.0,  Ab5=830.6, Bb5=932.3,
+    C6=1046.5;
+
+// ── Titanium: Bb minor, 126 BPM ──
+var BPM  = 126;
+var BEAT = 60 / BPM;
+var BAR  = BEAT * 4;
+
+var CHORDS = [
+  [Bb2, Db3, F3,  Bb3],
+  [Gb2, Bb2, Db3, Gb3],
+  [Db2, F2,  Ab2, Db3],
+  [Ab2, C3,  Eb3, Ab3],
+];
+var BASS_ROOTS = [Bb2, Gb2, Db2, Ab2];
+
+// ── LOOKAHEAD SCHEDULER STATE ──
+var scheduleInterval = null;
+var nextBeatTime     = 0;   // AC time of next beat to schedule
+var nextBeatIndex    = 0;   // which beat number (0, 1, 2, ...)
+var LOOKAHEAD        = 2.0; // schedule this many seconds ahead
+var SCHEDULE_MS      = 100; // check every 100ms
+var TOTAL_MUSIC_SECS = 83;
+
+function initAudio() {
+  AC   = new (window.AudioContext || window.webkitAudioContext)();
+  COMP = AC.createDynamicsCompressor();
+  COMP.threshold.value = -14; COMP.knee.value = 12;
+  COMP.ratio.value = 4; COMP.attack.value = 0.003; COMP.release.value = 0.25;
+
+  var rv   = AC.createConvolver();
+  var rLen = Math.floor(AC.sampleRate * 2.2);
+  var rBuf = AC.createBuffer(2, rLen, AC.sampleRate);
+  for (var c = 0; c < 2; c++) {
+    var rd = rBuf.getChannelData(c);
+    for (var i = 0; i < rLen; i++)
+      rd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / rLen, 1.8);
+  }
+  rv.buffer = rBuf;
+  var rvG  = AC.createGain(); rvG.gain.value = 0.18;
+
+  MUSIC_GAIN = AC.createGain(); MUSIC_GAIN.gain.value = 0.55;
+  MSTR       = AC.createGain(); MSTR.gain.value = 1.0;
+
+  COMP.connect(MUSIC_GAIN);
+  COMP.connect(rv); rv.connect(rvG); rvG.connect(MUSIC_GAIN);
+  MUSIC_GAIN.connect(MSTR);
+  MSTR.connect(AC.destination);
+}
+
+// ── Audio primitives ──
+function oscNote(freq, type, dur, vol, absT, atk, rel) {
+  atk = atk || 0.02; rel = rel || 0.18;
+  var o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0, absT);
+  g.gain.linearRampToValueAtTime(vol, absT + atk);
+  g.gain.setValueAtTime(vol, absT + Math.max(dur - rel, atk + 0.01));
+  g.gain.exponentialRampToValueAtTime(0.0001, absT + dur);
+  o.connect(g); g.connect(COMP);
+  o.start(absT); o.stop(absT + dur + 0.04);
+}
+
+function noiseHit(dur, vol, absT, hp, lp) {
+  var len = Math.max(2, Math.ceil(AC.sampleRate * Math.min(dur, 1.0)));
+  var buf = AC.createBuffer(1, len, AC.sampleRate);
+  var d   = buf.getChannelData(0);
+  for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  var s  = AC.createBufferSource(); s.buffer = buf;
+  var hf = AC.createBiquadFilter(); hf.type = 'highpass'; hf.frequency.value = hp || 400;
+  var lf = AC.createBiquadFilter(); lf.type  = 'lowpass';  lf.frequency.value = lp || 8000;
+  var g  = AC.createGain();
+  g.gain.setValueAtTime(vol, absT);
+  g.gain.exponentialRampToValueAtTime(0.0001, absT + dur);
+  s.connect(hf); hf.connect(lf); lf.connect(g); g.connect(COMP);
+  s.start(absT); s.stop(absT + dur + 0.04);
+}
+
+// ── Instruments (all take absolute AC time) ──
+function kick(absT, vol) {
+  vol = vol || 0.70;
+  var o = AC.createOscillator(), g = AC.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(155, absT);
+  o.frequency.exponentialRampToValueAtTime(42, absT + 0.065);
+  g.gain.setValueAtTime(vol, absT);
+  g.gain.exponentialRampToValueAtTime(0.0001, absT + 0.32);
+  o.connect(g); g.connect(COMP); o.start(absT); o.stop(absT + 0.35);
+  noiseHit(0.016, vol * 0.28, absT, 3000, 10000);
+}
+
+function snare(absT, vol) {
+  vol = vol || 0.40;
+  noiseHit(0.16, vol, absT, 250, 5500);
+  oscNote(195, 'triangle', 0.09, vol * 0.32, absT, 0.001, 0.07);
+}
+
+function clap(absT, vol) {
+  vol = vol || 0.26;
+  noiseHit(0.055, vol, absT, 1800, 7000);
+  noiseHit(0.055, vol * 0.6, absT + 0.011, 1800, 7000);
+}
+
+function hihat(absT, vol, open) {
+  noiseHit(open ? 0.18 : 0.045, vol || 0.12, absT, 7500, 18000);
+}
+
+function padNote(freq, dur, vol, absT) {
+  // Only 3 detune voices (was 5) to reduce node count
+  [-8, 0, 8].forEach(function(det, idx) {
+    var o    = AC.createOscillator();
+    var filt = AC.createBiquadFilter();
+    var g    = AC.createGain();
+    o.type   = 'sawtooth';
+    o.frequency.value = freq * Math.pow(2, det / 1200);
+    filt.type = 'lowpass'; filt.frequency.value = 1100; filt.Q.value = 0.5;
+    var v = vol * [0.42, 0.48, 0.38][idx];
+    g.gain.setValueAtTime(0, absT);
+    g.gain.linearRampToValueAtTime(v, absT + 0.22);
+    g.gain.setValueAtTime(v, absT + Math.max(dur - 0.28, 0.25));
+    g.gain.exponentialRampToValueAtTime(0.0001, absT + dur);
+    o.connect(filt); filt.connect(g); g.connect(COMP);
+    o.start(absT); o.stop(absT + dur + 0.06);
+  });
+}
+
+function bass(freq, dur, vol, absT) {
+  var o    = AC.createOscillator();
+  var filt = AC.createBiquadFilter();
+  var g    = AC.createGain();
+  o.type   = 'sawtooth'; o.frequency.value = freq;
+  filt.type = 'lowpass'; filt.frequency.value = 380; filt.Q.value = 2.2;
+  g.gain.setValueAtTime(0, absT);
+  g.gain.linearRampToValueAtTime(vol, absT + 0.008);
+  g.gain.setValueAtTime(vol, absT + Math.max(dur - 0.05, 0.01));
+  g.gain.exponentialRampToValueAtTime(0.0001, absT + dur);
+  o.connect(filt); filt.connect(g); g.connect(COMP);
+  o.start(absT); o.stop(absT + dur + 0.04);
+  oscNote(freq * 0.5, 'sine', dur, vol * 0.42, absT, 0.008, 0.06);
+}
+
+function lead(freq, dur, vol, absT, atk) {
+  atk = atk || 0.035;
+  // 3 voices (was 5) to keep node count manageable
+  [-8, 0, 8].forEach(function(det, idx) {
+    var o    = AC.createOscillator();
+    var filt = AC.createBiquadFilter();
+    var g    = AC.createGain();
+    o.type   = 'sawtooth';
+    o.frequency.value = freq * Math.pow(2, det / 1200);
+    filt.type = 'lowpass'; filt.frequency.value = 3200; filt.Q.value = 0.4;
+    var v = vol * [0.32, 0.40, 0.32][idx];
+    g.gain.setValueAtTime(0, absT);
+    g.gain.linearRampToValueAtTime(v, absT + atk);
+    g.gain.setValueAtTime(v, absT + Math.max(dur - 0.18, atk + 0.01));
+    g.gain.exponentialRampToValueAtTime(0.0001, absT + dur);
+    o.connect(filt); filt.connect(g); g.connect(COMP);
+    o.start(absT); o.stop(absT + dur + 0.05);
+  });
+}
+
+// ── BEAT-LEVEL SCHEDULER ──
+// Called every 100ms, schedules all events for beats within the lookahead window
+function scheduleBeat(beatIdx, beatAbsT) {
+  var beatInBar = beatIdx % 4;
+  var barIdx    = Math.floor(beatIdx / 4);
+  var ci        = barIdx % 4;
+
+  // Kick every beat
+  var kv = beatIdx < 4 ? 0.25 + beatIdx * 0.12 : 0.68;
+  kick(beatAbsT, kv);
+
+  // Snare + clap on 2 & 4
+  if (beatInBar === 1 || beatInBar === 3) {
+    snare(beatAbsT, 0.40);
+    if (beatIdx >= 8) clap(beatAbsT, 0.24);
+  }
+
+  // Hi-hats (8th notes — schedule both here)
+  hihat(beatAbsT, 0.11 + (beatIdx >= 8 ? 0.04 : 0), false);
+  hihat(beatAbsT + BEAT * 0.5, 0.08, false);
+  if (beatInBar === 3 && beatIdx >= 12) hihat(beatAbsT + BEAT * 0.75, 0.12, true);
+
+  // Bass line (on beat 1 of each bar, schedule whole bar's bass)
+  if (beatInBar === 0) {
+    var bv = barIdx < 2 ? 0.30 + barIdx * 0.12 : 0.52;
+    var r  = BASS_ROOTS[ci];
+    bass(r,       BEAT * 0.82, bv,           beatAbsT);
+    bass(r,       BEAT * 0.82, bv * 0.88,    beatAbsT + BEAT * 1.5);
+    bass(r * 1.5, BEAT * 0.60, bv * 0.72,    beatAbsT + BEAT * 2.25);
+    bass(r,       BEAT * 0.82, bv * 0.92,    beatAbsT + BEAT * 3);
+  }
+
+  // Pad chords (on beat 1 of each bar)
+  if (beatInBar === 0) {
+    var pv = barIdx < 2 ? 0.05 + barIdx * 0.06 : 0.16;
+    var ch = CHORDS[ci];
+    ch.forEach(function(f, i) { padNote(f, BAR * 0.97, pv * (1 - i * 0.07), beatAbsT + i * 0.018); });
+  }
+
+  // Lead melody — schedule specific notes at specific bar/beat positions
+  scheduleLead(barIdx, beatInBar, beatAbsT);
+}
+
+// Lead melody note map: [barIdx, beatInBar, freq, durBeats, vol, atk]
+var LEAD_NOTES = [
+  [2,0,Bb4,2.0,0.18], [2,2,F4,1.5,0.16], [2,3.5,Db4,1.5,0.16],
+  [3,0,Gb4,2.0,0.18], [3,2,Bb3,1.5,0.16],[3,3.5,Ab3,1.5,0.16],
+  [4,0,Db4,2.0,0.18], [4,2,Ab3,1.5,0.16],[4,3,F3,1.0,0.15],
+  [5,0,Ab4,2.0,0.18], [5,2,Eb4,2.0,0.16],[5,3.5,Bb4,2.0,0.18],
+  [6,0,Bb4,3.5,0.26,0.022],[6,3.5,Db5,2.0,0.24],
+  [7,0,F5,2.0,0.26,0.022], [7,2,Eb5,2.0,0.24],[7,3.5,Db5,3.0,0.25],
+  [8,0,Bb4,2.0,0.26,0.022],[8,2,Ab4,2.0,0.24],[8,3,Gb4,3.0,0.25],
+  [9,0,Ab4,3.0,0.25],      [9,3,Bb4,2.5,0.26,0.022],
+  [10,0,Bb4,3.5,0.26,0.022],[10,3.5,Db5,2.0,0.24],
+  [11,0,F5,2.0,0.26,0.022],[11,2,Eb5,2.0,0.24],[11,3.5,Db5,3.0,0.25],
+  [12,0,Bb4,2.0,0.26,0.022],[12,2,Ab4,2.0,0.24],[12,3,Gb4,3.0,0.25],
+  [13,0,Ab4,3.0,0.25],[13,3,Bb4,3.0,0.26,0.022],
+  [14,0,Db5,3.0,0.28,0.08],[14,3,F5,4.0,0.30,0.10],
+  [15,0,Bb5,4.0,0.28,0.12],
+  [16,0,Bb4,3.5,0.26,0.022],[16,3.5,Db5,2.0,0.24],
+  [17,0,F5,2.0,0.26,0.022],[17,2,Eb5,2.0,0.24],[17,3.5,Db5,3.0,0.25],
+  [18,0,Bb4,2.0,0.26,0.022],[18,2,Ab4,2.0,0.24],[18,3,Gb4,3.0,0.25],
+  [19,0,Ab4,3.0,0.25],[19,3,Bb4,2.5,0.26,0.022],
+  [20,0,Db5,3.0,0.28,0.08],[20,3,F5,4.0,0.30,0.10],
+  [21,0,Bb5,4.0,0.28,0.12],
+  [22,0,Bb4,3.5,0.26,0.022],[22,3.5,Db5,2.0,0.24],
+  [23,0,F5,2.0,0.26,0.022],[23,2,Eb5,2.0,0.24],[23,3.5,Db5,3.0,0.25],
+  [24,0,Bb4,2.0,0.26,0.022],[24,2,Ab4,2.0,0.24],[24,3,Gb4,3.0,0.25],
+  [25,0,Ab4,3.0,0.25],[25,3,Bb4,2.5,0.26,0.022],
+  [26,0,Db5,3.0,0.28,0.08],[26,3,F5,4.0,0.30,0.10],
+  [27,0,Bb5,5.0,0.30,0.12],
+];
+
+function scheduleLead(barIdx, beatInBar, beatAbsT) {
+  for (var i = 0; i < LEAD_NOTES.length; i++) {
+    var n = LEAD_NOTES[i];
+    var nBar = n[0], nBeat = n[1], nFreq = n[2], nDur = n[3] * BEAT, nVol = n[4], nAtk = n[5] || 0.035;
+    // Only schedule if this note starts at exactly this bar+beat
+    // Use fractional beat matching with tolerance
+    if (nBar === barIdx && Math.abs(nBeat - beatInBar) < 0.01) {
+      lead(nFreq, nDur, nVol, beatAbsT, nAtk);
+    }
+    // Handle fractional beat offsets (e.g. beat 3.5 → schedule at beat 3 + half-beat)
+    if (nBar === barIdx && beatInBar === Math.floor(nBeat) && nBeat !== Math.floor(nBeat)) {
+      var frac = nBeat - Math.floor(nBeat);
+      lead(nFreq, nDur, nVol, beatAbsT + frac * BEAT, nAtk);
+    }
+  }
+}
+
+function runScheduler() {
+  if (!AC) return;
+  var deadline = AC.currentTime + LOOKAHEAD;
+  var totalBeats = Math.ceil(TOTAL_MUSIC_SECS / BEAT);
+
+  while (nextBeatTime < deadline && nextBeatIndex < totalBeats) {
+    scheduleBeat(nextBeatIndex, nextBeatTime);
+    nextBeatIndex++;
+    nextBeatTime += BEAT;
+  }
+
+  // Stop scheduler when all beats done
+  if (nextBeatIndex >= totalBeats) {
+    clearInterval(scheduleInterval);
+    scheduleInterval = null;
+  }
+}
+
+function startMusic(startAbsT) {
+  nextBeatTime  = startAbsT;
+  nextBeatIndex = 0;
+  if (scheduleInterval) clearInterval(scheduleInterval);
+  scheduleInterval = setInterval(runScheduler, SCHEDULE_MS);
+  runScheduler(); // fire immediately for first batch
+}
+
+function stopMusic() {
+  if (scheduleInterval) { clearInterval(scheduleInterval); scheduleInterval = null; }
+}
+
+// ═══ SCENE MANAGER ═══
+var TOTAL_MS = 79000;
+var SCENES = [
+  { id: 'scene-0', start: 0,     end: 9000  },
+  { id: 'scene-1', start: 9000,  end: 20000 },
+  { id: 'scene-2', start: 20000, end: 32000 },
+  { id: 'scene-3', start: 32000, end: 43000 },
+  { id: 'scene-4', start: 43000, end: 54000 },
+  { id: 'scene-5', start: 54000, end: 68000 },
+  { id: 'scene-6', start: 68000, end: 79000 },
+];
+var SCENE_ANIMS = {
+  'scene-0': ['logo-mark', 'logo-name', 'logo-tagline'],
+  'scene-1': ['s1-eye', 's1-h', 's1-sub'],
+  'scene-2': ['s2-eye', 's2-h', 's2-grid'],
+  'scene-3': ['s3-eye', 's3-h'],
+  'scene-4': ['s4-eye', 's4-h', 's4-stats'],
+  'scene-5': ['s5-eye', 's5-h', 's5-box'],
+  'scene-6': ['s6-tag', 's6-card', 's6-h', 's6-email', 's6-equity', 's6-min'],
+};
+var MKT_BLOCKS   = ['m1', 'm2', 'm3'];
+var pitchStart   = null;
+var animFrame    = null;
+var currentScene = -1;
+
+function showScene(idx) {
+  if (idx === currentScene) return;
+  var wipe = document.getElementById('wipe');
+  if (wipe) { wipe.style.opacity = '1'; setTimeout(function() { wipe.style.opacity = '0'; }, 180); }
+  document.querySelectorAll('.scene').forEach(function(s) { s.classList.remove('active'); });
+  document.querySelectorAll('.eyebrow,.headline,.subline,.stat-row,.pillar-grid,.ask-box,.logo-mark-big,.logo-name,.logo-tagline,.mkt-block').forEach(function(el) { el.classList.remove('show'); });
+  var el = document.getElementById(SCENES[idx].id);
+  if (!el) return;
+  el.classList.add('active');
+  currentScene = idx;
+  (SCENE_ANIMS[SCENES[idx].id] || []).forEach(function(id, i) {
+    setTimeout(function() { var e = document.getElementById(id); if (e) e.classList.add('show'); }, 200 + i * 140);
+  });
+  if (idx === 3) MKT_BLOCKS.forEach(function(id, i) {
+    setTimeout(function() { var e = document.getElementById(id); if (e) e.classList.add('show'); }, 500 + i * 150);
+  });
+  // Contact scene — stagger equity pills specially
+  if (idx === 6) {
+    ['s6-tag','s6-card','s6-h','s6-email','s6-equity','s6-min'].forEach(function(id, i) {
+      setTimeout(function() { var e = document.getElementById(id); if (e) e.classList.add('show'); }, 300 + i * 200);
+    });
+  }
+  var flash = document.getElementById('beat-flash');
+  if (flash) { flash.style.opacity = '1'; setTimeout(function() { flash.style.opacity = '0'; }, 120); }
+  var og = document.getElementById('orb-gold');   if (og && idx >= 0) og.style.opacity = '1';
+  var ot = document.getElementById('orb-teal');   if (ot && idx >= 2) ot.style.opacity = '1';
+  var op = document.getElementById('orb-purple'); if (op && idx >= 4) op.style.opacity = '1';
+}
+
+function tick(ts) {
+  if (!pitchStart) pitchStart = ts;
+  var elapsed = ts - pitchStart;
+  var pct = Math.min(elapsed / TOTAL_MS * 100, 100);
+  var pf  = document.getElementById('progress-fill');
+  if (pf) pf.style.width = pct + '%';
+  var rem = Math.max(0, Math.ceil((TOTAL_MS - elapsed) / 1000));
+  var tim = document.getElementById('timer');
+  if (tim) tim.textContent = Math.floor(rem / 60) + ':' + String(rem % 60).padStart(2, '0');
+  for (var i = 0; i < SCENES.length; i++) {
+    if (elapsed >= SCENES[i].start && elapsed < SCENES[i].end) { showScene(i); break; }
+  }
+  var sl = document.getElementById('scan-line');
+  if (sl) sl.style.top = (((elapsed % 3000) / 3000) * 110 - 5) + '%';
+  if (elapsed < TOTAL_MS) {
+    animFrame = requestAnimationFrame(tick);
+  } else {
+    if (pf) pf.style.width = '100%';
+    if (tim) tim.textContent = '0:00';
+    stopMusic();
+    var btn = document.getElementById('play-btn');
+    if (btn) { btn.querySelector('.play-label').textContent = 'Replay pitch'; btn.classList.remove('hidden'); }
+  }
+}
+
+function startPitch() {
+  if (AC) { try { AC.close(); } catch (e) {} AC = null; }
+  stopMusic();
+  initAudio();
+
+  AC.resume().then(function() {
+    var btn = document.getElementById('play-btn');
+    if (btn) btn.classList.add('hidden');
+    ['grid-lines', 'scan-line', 'ticker'].forEach(function(id) {
+      var el = document.getElementById(id); if (el) el.style.opacity = '1';
+    });
+
+    // Start lookahead music scheduler
+    startMusic(AC.currentTime + 0.15);
+
+    pitchStart   = null;
+    currentScene = -1;
+    animFrame    = requestAnimationFrame(tick);
+  });
+}
+
+// ── CANVAS PARTICLES ──
+var canvas = document.getElementById('bg-canvas');
+var pctx   = canvas.getContext('2d');
+var ptcls  = [];
+
+function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+function initParticles() {
+  ptcls = [];
+  for (var i = 0; i < 55; i++) {
+    ptcls.push({
+      x: Math.random() * canvas.width,  y: Math.random() * canvas.height,
+      r: Math.random() * 1.4 + 0.3,    vx: (Math.random() - 0.5) * 0.18,
+      vy: (Math.random() - 0.5) * 0.18, alpha: Math.random() * 0.4 + 0.05,
+      color: Math.random() > 0.65 ? '#C8961A' : (Math.random() > 0.5 ? '#0E7A8C' : '#7C5CFC'),
+    });
+  }
+}
+function drawParticles() {
+  pctx.clearRect(0, 0, canvas.width, canvas.height);
+  ptcls.forEach(function(p) {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0) p.x = canvas.width;  if (p.x > canvas.width)  p.x = 0;
+    if (p.y < 0) p.y = canvas.height; if (p.y > canvas.height) p.y = 0;
+    pctx.beginPath(); pctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    pctx.fillStyle = p.color; pctx.globalAlpha = p.alpha; pctx.fill();
+  });
+  pctx.globalAlpha = 1;
+  requestAnimationFrame(drawParticles);
+}
+
+window.addEventListener('resize', function() { resizeCanvas(); initParticles(); });
+resizeCanvas(); initParticles(); drawParticles();
+</script>
+
+</body>
+</html>
